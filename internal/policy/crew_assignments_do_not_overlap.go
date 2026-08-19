@@ -17,12 +17,18 @@ func EvaluateCrewAssignmentsDoNotOverlap(ctx Context) (Result, error) {
 	}
 	conflicts := make([]string, 0)
 	for i := range ctx.ExistingIDs {
-		if !ctx.ExistingStarts[i].Before(ctx.ExistingEnds[i]) {
+		existingStart, existingEnd := ctx.ExistingStarts[i], ctx.ExistingEnds[i]
+		if !existingStart.Before(existingEnd) {
 			continue
 		}
-		startsInside := ctx.StartsAt.After(ctx.ExistingStarts[i])
-		endsInside := ctx.EndsAt.Before(ctx.ExistingEnds[i])
-		if startsInside && endsInside {
+		overlapStart, overlapEnd := ctx.StartsAt, ctx.EndsAt
+		if existingStart.After(overlapStart) {
+			overlapStart = existingStart
+		}
+		if existingEnd.Before(overlapEnd) {
+			overlapEnd = existingEnd
+		}
+		if overlapStart.Before(overlapEnd) {
 			conflicts = append(conflicts, ctx.ExistingIDs[i])
 		}
 	}
