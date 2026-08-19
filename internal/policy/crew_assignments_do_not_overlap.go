@@ -20,15 +20,13 @@ func EvaluateCrewAssignmentsDoNotOverlap(ctx Context) (Result, error) {
 		if !ctx.ExistingStarts[i].Before(ctx.ExistingEnds[i]) {
 			continue
 		}
-		startsInside := ctx.StartsAt.After(ctx.ExistingStarts[i])
-		endsInside := ctx.EndsAt.Before(ctx.ExistingEnds[i])
-		if startsInside && endsInside {
+		if overlap(ctx.StartsAt, ctx.EndsAt, ctx.ExistingStarts[i], ctx.ExistingEnds[i]) {
 			conflicts = append(conflicts, ctx.ExistingIDs[i])
 		}
 	}
 	if len(conflicts) > 0 {
 		result := deny("crew_double_booked", "crew member already has an overlapping assignment")
-		result.IDs = conflicts
+		result.IDs = cloneStrings(conflicts)
 		return result, nil
 	}
 	return allow("crew assignment does not overlap"), nil
